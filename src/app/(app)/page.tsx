@@ -6,7 +6,7 @@ import { entryTitle } from "@/lib/entry-title";
 import { listEntries, toEntryDto } from "@/lib/entries";
 import { formatDate, formatShortDate } from "@/lib/format";
 import { getParticipantSchedule, type ParticipantSlot } from "@/lib/study/participant";
-import { formatDay, formatRange } from "@/lib/study/schedule";
+import { formatEnd, formatRange, formatStart } from "@/lib/study/schedule";
 
 const slotHref = (slot: ParticipantSlot) => `/abfrage/${slot.questionnaire.id}/${slot.weekStart}`;
 
@@ -62,7 +62,7 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
             {slot.entry ? `${slot.questionnaire.name} fortsetzen` : `${slot.questionnaire.name} starten`}
           </span>
           <span className="text-sm opacity-85">
-            Woche {slot.weekNumber} · möglich bis {formatDay(slot.to)}
+            Woche {slot.weekNumber} · möglich bis {formatEnd(slot)}
           </span>
         </Link>
       ))}
@@ -78,14 +78,14 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
           </p>
           {schedule.next && (
             <p className="text-sm text-muted">
-              Als Nächstes: {schedule.next.questionnaire.name} ab {formatDay(schedule.next.from)}
+              Als Nächstes: {schedule.next.questionnaire.name} ab {formatStart(schedule.next)}
             </p>
           )}
         </Card>
       )}
       {schedule.open.length > 0 && schedule.next && (
         <p className="text-center text-sm text-muted">
-          Danach: {schedule.next.questionnaire.name} ab {formatDay(schedule.next.from)}
+          Danach: {schedule.next.questionnaire.name} ab {formatStart(schedule.next)}
         </p>
       )}
 
@@ -103,7 +103,7 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
                     <span className="block font-medium">
                       Woche {slot.weekNumber} · {slot.questionnaire.name}
                     </span>
-                    <span className="block text-sm text-muted">{formatRange(slot.from, slot.to)}</span>
+                    <span className="block text-sm text-muted">{formatRange(slot)}</span>
                   </span>
                   <Button variant="secondary" size="sm" className="shrink-0 disabled:hover:bg-surface" disabled>
                     {slot.entry ? "Fortsetzen" : "Nachholen"}

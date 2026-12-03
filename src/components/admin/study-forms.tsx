@@ -104,25 +104,47 @@ export function GroupLabelForm({ group }: { group: StudyGroup }) {
   );
 }
 
-function WeekdayFields({ opensOn = 1, closesOn = 7 }: { opensOn?: number; closesOn?: number }) {
+const HOURS = Array.from({ length: 25 }, (_, hour) => hour);
+const hourLabel = (hour: number) => `${String(hour).padStart(2, "0")}:00`;
+
+type WindowValues = { opensOn: number; closesOn: number; opensHour: number; closesHour: number };
+
+/** Wochentag und volle Stunde für Beginn und Ende des Zeitfensters, in deutscher Zeit. */
+function WindowFields({ opensOn = 1, closesOn = 7, opensHour = 0, closesHour = 24 }: Partial<WindowValues>) {
+  const columns = [
+    { label: "Verfügbar ab", day: ["opensOn", opensOn], hour: ["opensHour", opensHour], hours: HOURS.slice(0, 24) },
+    { label: "bis", day: ["closesOn", closesOn], hour: ["closesHour", closesHour], hours: HOURS.slice(1) },
+  ] as const;
   return (
-    <div className="grid grid-cols-2 gap-3">
-      {(
-        [
-          ["opensOn", "Verfügbar ab", opensOn],
-          ["closesOn", "bis einschließlich", closesOn],
-        ] as const
-      ).map(([name, label, value]) => (
-        <Field key={name} label={label}>
-          <select name={name} defaultValue={value} className={inputClass}>
-            {WEEKDAYS.map((day, index) => (
-              <option key={day} value={index + 1}>
-                {day}
-              </option>
-            ))}
-          </select>
-        </Field>
-      ))}
+    <div className="space-y-1.5">
+      <div className="grid gap-3 sm:grid-cols-2">
+        {columns.map(({ label, day, hour, hours }) => (
+          <fieldset key={label} className="space-y-1.5">
+            <legend className="text-sm font-medium">{label}</legend>
+            <div className="flex gap-2">
+              <div className="min-w-0 flex-1">
+                <select name={day[0]} defaultValue={day[1]} aria-label={`${label}: Wochentag`} className={inputClass}>
+                  {WEEKDAYS.map((name, index) => (
+                    <option key={name} value={index + 1}>
+                      {name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="w-28 shrink-0">
+                <select name={hour[0]} defaultValue={hour[1]} aria-label={`${label}: Uhrzeit`} className={inputClass}>
+                  {hours.map((h) => (
+                    <option key={h} value={h}>
+                      {hourLabel(h)}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+          </fieldset>
+        ))}
+      </div>
+      <p className="text-sm text-muted">Deutsche Zeit. „bis 24:00“ heißt bis zum Ende des Tages.</p>
     </div>
   );
 }
@@ -138,7 +160,7 @@ export function CreateQuestionnaireForm({ group }: { group: StudyGroup }) {
         <Field label="Name, wie ihn die Teilnehmenden sehen">
           <input name="name" required maxLength={60} placeholder="z. B. Check-In" className={inputClass} />
         </Field>
-        <WeekdayFields />
+        <WindowFields />
         <ErrorMessage>{state?.error}</ErrorMessage>
         <Button type="submit" disabled={pending}>
           Anlegen und bearbeiten
@@ -155,7 +177,12 @@ export function QuestionnaireForm({ questionnaire }: { questionnaire: Questionna
       <Field label="Name, wie ihn die Teilnehmenden sehen">
         <input name="name" required maxLength={60} defaultValue={questionnaire.name} className={inputClass} />
       </Field>
-      <WeekdayFields opensOn={questionnaire.opensOn} closesOn={questionnaire.closesOn} />
+      <WindowFields
+        opensOn={questionnaire.opensOn}
+        closesOn={questionnaire.closesOn}
+        opensHour={questionnaire.opensHour}
+        closesHour={questionnaire.closesHour}
+      />
       <Field label="Einleitung" hint={`Erscheint vor dem ersten Element. Leer lassen, wenn es keine braucht. ${FORMAT_HINT}`}>
         <textarea name="intro" maxLength={2000} rows={3} defaultValue={questionnaire.intro} className={textareaClass} />
       </Field>

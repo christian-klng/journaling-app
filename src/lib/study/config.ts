@@ -24,14 +24,28 @@ export const SCALE_MAX = 10;
 export const WEEKDAYS = ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag"];
 const WEEKDAYS_SHORT = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"];
 
-/** "Mo–Mi", "Fr" oder "jeden Tag" für ein Zeitfenster aus ISO-Wochentagen (1 = Montag). */
-export function formatWindow(opensOn: number, closesOn: number) {
-  if (opensOn === 1 && closesOn === 7) return "jeden Tag";
-  if (opensOn === closesOn) return WEEKDAYS_SHORT[opensOn - 1];
-  return `${WEEKDAYS_SHORT[opensOn - 1]}–${WEEKDAYS_SHORT[closesOn - 1]}`;
+type Window = { opensOn: number; closesOn: number; opensHour: number; closesHour: number };
+
+/**
+ * Zeitfenster aus ISO-Wochentagen (1 = Montag) und vollen Stunden, z. B. "Mo–Mi", "jeden Tag",
+ * "Fr 13–18 Uhr" oder "Mo 13 Uhr – Mi 18 Uhr".
+ */
+export function formatWindow({ opensOn, closesOn, opensHour, closesHour }: Window) {
+  const [from, to] = [WEEKDAYS_SHORT[opensOn - 1], WEEKDAYS_SHORT[closesOn - 1]];
+  if (opensHour === 0 && closesHour === 24) {
+    if (opensOn === 1 && closesOn === 7) return "jeden Tag";
+    return opensOn === closesOn ? from : `${from}–${to}`;
+  }
+  if (opensOn === closesOn) return `${from} ${opensHour}–${closesHour} Uhr`;
+  return `${from} ${opensHour} Uhr – ${to} ${closesHour} Uhr`;
 }
 
 const weekday = z.coerce.number().int().min(1).max(7);
+// Beginn zur vollen Stunde 0–23, Ende 1–24 (ausschließlich, 24 = Tagesende)
+const opensHour = z.coerce.number().int().min(0).max(23);
+const closesHour = z.coerce.number().int().min(1).max(24);
+const endsAfterStart = (q: Window) =>
+  q.closesOn > q.opensOn || (q.closesOn === q.opensOn && q.closesHour > q.opensHour);
 const isoDate = z.iso.date("Bitte gib ein gültiges Datum ein.");
 
 export const LetterSchema = z
@@ -48,9 +62,11 @@ export const QuestionnaireSchema = z
     intro: z.string().trim().max(2000, "Die Einleitung darf höchstens 2000 Zeichen haben.").default(""),
     opensOn: weekday,
     closesOn: weekday,
+    opensHour: opensHour.default(0),
+    closesHour: closesHour.default(24),
   })
-  .refine((q) => q.closesOn >= q.opensOn, {
-    message: "Das Zeitfenster muss am selben oder einem späteren Wochentag enden.",
+  .refine(endsAfterStart, {
+    message: "Das Zeitfenster muss nach seinem Beginn enden.",
     path: ["closesOn"],
   });
 
@@ -79,9 +95,12 @@ const FileQuestionnaireSchema = z
     intro: z.string().trim().max(2000).default(""),
     opensOn: z.number().int().min(1).max(7),
     closesOn: z.number().int().min(1).max(7),
+    // Ältere Dateien kennen keine Uhrzeiten, dann gilt der ganze Tag
+    opensHour: z.number().int().min(0).max(23).default(0),
+    closesHour: z.number().int().min(1).max(24).default(24),
     items: z.array(FileItemSchema).max(50),
   })
-  .refine((q) => q.closesOn >= q.opensOn, { message: "Zeitfenster endet vor dem Beginn" });
+  .refine(endsAfterStart, { message: "Zeitfenster endet vor dem Beginn" });
 
 export const StudyFileSchema = z
   .object({

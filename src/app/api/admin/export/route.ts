@@ -22,7 +22,7 @@ import { getStudyPeriod } from "@/lib/settings";
 import { getObjectStream } from "@/lib/storage";
 import { formatCode } from "@/lib/study/code";
 import { buildParticipation } from "@/lib/study/participation";
-import { berlinDate, weekNumber } from "@/lib/study/schedule";
+import { berlinNow, weekNumber } from "@/lib/study/schedule";
 
 const EXTENSIONS: Record<string, string> = {
   "audio/webm": "webm",
@@ -129,7 +129,7 @@ export async function GET(request: Request) {
         const participation = buildParticipation({
           studyStart: period.start,
           studyEnd: period.end,
-          today: berlinDate(),
+          now: berlinNow(),
           people: data.people,
           questionnaires: data.questionnaires,
           entries: data.entries,

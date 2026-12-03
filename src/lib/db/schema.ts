@@ -196,6 +196,10 @@ export const questionnaires = pgTable(
     // Zeitfenster innerhalb einer Woche, 1 = Montag … 7 = Sonntag
     opensOn: smallint("opens_on").notNull(),
     closesOn: smallint("closes_on").notNull(),
+    // Volle Stunden in deutscher Zeit: offen ab opensHour am ersten Tag (0–23) bis closesHour am
+    // letzten Tag (1–24, ausschließlich). 0 und 24 heißen ganzer Tag.
+    opensHour: smallint("opens_hour").notNull().default(0),
+    closesHour: smallint("closes_hour").notNull().default(24),
     position: integer("position").notNull(),
     // Archiviert statt gelöscht, damit gegebene Antworten ihre Abfrage behalten
     archivedAt: timestamp("archived_at", { withTimezone: true }),

@@ -50,6 +50,13 @@
       "when": 1793556881870,
       "tag": "0006_ignore_participants",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796309626674,
+      "tag": "0007_questionnaire_hours",
+      "breakpoints": true
     }
   ]
 }

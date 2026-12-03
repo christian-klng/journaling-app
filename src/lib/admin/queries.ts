@@ -122,6 +122,8 @@ export async function getExportData(scope: ExportScope) {
         name: questionnaires.name,
         opensOn: questionnaires.opensOn,
         closesOn: questionnaires.closesOn,
+        opensHour: questionnaires.opensHour,
+        closesHour: questionnaires.closesHour,
         position: questionnaires.position,
       })
       .from(questionnaires)
@@ -158,6 +160,8 @@ export async function getParticipationData() {
         name: questionnaires.name,
         opensOn: questionnaires.opensOn,
         closesOn: questionnaires.closesOn,
+        opensHour: questionnaires.opensHour,
+        closesHour: questionnaires.closesHour,
         position: questionnaires.position,
       })
       .from(questionnaires)

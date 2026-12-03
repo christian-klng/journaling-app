@@ -94,7 +94,7 @@ export default async function StudyPage() {
                     <Link href={`/admin/studie/abfragen/${q.id}`} className="min-w-0 flex-1 py-1 hover:text-accent-ink">
                       <span className="block truncate font-medium">{q.name}</span>
                       <span className="block text-sm text-muted">
-                        {formatWindow(q.opensOn, q.closesOn)} · {q.itemCount === 1 ? "1 Element" : `${q.itemCount} Elemente`}
+                        {formatWindow(q)} · {q.itemCount === 1 ? "1 Element" : `${q.itemCount} Elemente`}
                       </span>
                     </Link>
                     <MoveButtons

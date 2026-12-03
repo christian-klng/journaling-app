@@ -2,10 +2,10 @@ import { describe, expect, it } from "vitest";
 import { buildParticipation } from "@/lib/study/participation";
 
 const questionnaires = [
-  { id: "a-in", groupId: "A", name: "Check-In", opensOn: 1, closesOn: 3, position: 1 },
-  { id: "a-out", groupId: "A", name: "Check-Out", opensOn: 5, closesOn: 7, position: 2 },
-  { id: "b-in", groupId: "B", name: "Check-In", opensOn: 1, closesOn: 3, position: 1 },
-  { id: "b-out", groupId: "B", name: "Check-Out", opensOn: 5, closesOn: 7, position: 2 },
+  { id: "a-in", groupId: "A", name: "Check-In", opensOn: 1, closesOn: 3, opensHour: 0, closesHour: 24, position: 1 },
+  { id: "a-out", groupId: "A", name: "Check-Out", opensOn: 5, closesOn: 7, opensHour: 0, closesHour: 24, position: 2 },
+  { id: "b-in", groupId: "B", name: "Check-In", opensOn: 1, closesOn: 3, opensHour: 0, closesHour: 24, position: 1 },
+  { id: "b-out", groupId: "B", name: "Check-Out", opensOn: 5, closesOn: 7, opensHour: 0, closesHour: 24, position: 2 },
 ];
 
 const entry = (userId: string, questionnaireId: string, weekStart: string, completed: boolean, late = false) => ({
@@ -21,7 +21,7 @@ describe("Teilnahme", () => {
   const result = buildParticipation({
     studyStart: "2026-10-19",
     studyEnd: "2026-12-20",
-    today: "2026-10-27",
+    now: "2026-10-27T12:00",
     questionnaires,
     people: [
       { id: "anna", studyGroupId: "A" },

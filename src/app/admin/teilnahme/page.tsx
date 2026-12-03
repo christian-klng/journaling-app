@@ -10,7 +10,7 @@ import { formatShortDate } from "@/lib/format";
 import { getStudyPeriod } from "@/lib/settings";
 import { formatCode } from "@/lib/study/code";
 import { buildParticipation, type ParticipationStatus } from "@/lib/study/participation";
-import { berlinDate } from "@/lib/study/schedule";
+import { berlinNow } from "@/lib/study/schedule";
 
 export const metadata: Metadata = { title: "Teilnahme" };
 
@@ -46,7 +46,7 @@ export default async function ParticipationPage() {
   const { names, weeks, rows } = buildParticipation({
     studyStart: period.start,
     studyEnd: period.end,
-    today: berlinDate(),
+    now: berlinNow(),
     people: data.people,
     questionnaires: data.questionnaires,
     entries: data.entries,

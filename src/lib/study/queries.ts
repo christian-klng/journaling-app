@@ -74,6 +74,8 @@ export async function buildStudyFile(): Promise<StudyFile> {
         intro: q.intro,
         opensOn: q.opensOn,
         closesOn: q.closesOn,
+        opensHour: q.opensHour,
+        closesHour: q.closesHour,
         items: q.items.map((item) => ({
           type: item.type,
           text: item.text,

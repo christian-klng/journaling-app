@@ -93,6 +93,8 @@ function parseQuestionnaire(formData: FormData) {
     intro: formData.get("intro") ?? "",
     opensOn: formData.get("opensOn"),
     closesOn: formData.get("closesOn"),
+    opensHour: formData.get("opensHour") ?? undefined,
+    closesHour: formData.get("closesHour") ?? undefined,
   });
 }
 
@@ -198,6 +200,8 @@ export async function copyQuestionnaire(
         intro: source.intro,
         opensOn: source.opensOn,
         closesOn: source.closesOn,
+        opensHour: source.opensHour,
+        closesHour: source.closesHour,
         position: await nextQuestionnairePosition(groupId),
       })
       .returning({ id: questionnaires.id });

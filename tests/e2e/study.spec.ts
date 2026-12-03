@@ -33,8 +33,10 @@ test("Admin legt Zeitraum, Gruppen und eine Abfrage an", async ({ page }) => {
   const card = groupCard(page, GROUP);
   await card.getByText(`+ Abfrage für Gruppe ${GROUP} anlegen`).click();
   await card.getByLabel("Name, wie ihn die Teilnehmenden sehen").fill(NAME);
-  await card.getByLabel("Verfügbar ab").selectOption({ label: "Montag" });
-  await card.getByLabel("bis einschließlich").selectOption({ label: "Mittwoch" });
+  await card.getByLabel("Verfügbar ab: Wochentag").selectOption({ label: "Montag" });
+  await card.getByLabel("Verfügbar ab: Uhrzeit").selectOption({ label: "13:00" });
+  await card.getByLabel("bis: Wochentag").selectOption({ label: "Mittwoch" });
+  await card.getByLabel("bis: Uhrzeit").selectOption({ label: "18:00" });
   await card.getByRole("button", { name: "Anlegen und bearbeiten" }).click();
 
   await expect(page.getByRole("heading", { name: `Gruppe ${GROUP} · ${NAME}` })).toBeVisible();
@@ -115,6 +117,7 @@ test("Export und Import übertragen die Konfiguration", async ({ page }) => {
   const exported = group.questionnaires.find((q: { name: string }) => q.name === NAME);
   expect(exported.items.map((i: { type: string }) => i.type)).toEqual(["smiley", "audio", "scale"]);
   expect(exported.items[1]).toMatchObject({ required: false });
+  expect(exported).toMatchObject({ opensOn: 1, opensHour: 13, closesOn: 3, closesHour: 18 });
 
   // Nur Gruppe Z importieren, mit einer geänderten Abfrage
   const imported = { ...file, groups: [{ ...group, questionnaires: [{ ...exported, name: `Import ${stamp}` }] }] };
@@ -128,7 +131,7 @@ test("Export und Import übertragen die Konfiguration", async ({ page }) => {
   await expect(page.getByText("Importiert: Gruppe Z, 1 Abfrage, 3 Elemente.")).toBeVisible();
 
   const card = groupCard(page, GROUP);
-  await expect(card.getByRole("link", { name: new RegExp(`Import ${stamp}`) })).toBeVisible();
+  await expect(card.getByRole("link", { name: new RegExp(`Import ${stamp}`) })).toContainText("Mo 13 Uhr – Mi 18 Uhr");
   // Die bisherige Abfrage ist archiviert, nicht gelöscht
   await card.getByText(/^Archiviert/).click();
   await expect(card.getByRole("link", { name: NAME })).toBeVisible();

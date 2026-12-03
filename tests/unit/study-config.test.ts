@@ -12,10 +12,19 @@ const file = (groups: unknown[], extra: Record<string, unknown> = {}) =>
   JSON.stringify({ format: STUDY_FILE_FORMAT, version: 1, groups, ...extra });
 
 describe("Zeitfenster", () => {
+  const win = (opensOn: number, closesOn: number, opensHour = 0, closesHour = 24) => ({ opensOn, closesOn, opensHour, closesHour });
+
   it("kürzt Wochentage ab", () => {
-    expect(formatWindow(1, 3)).toBe("Mo–Mi");
-    expect(formatWindow(5, 5)).toBe("Fr");
-    expect(formatWindow(1, 7)).toBe("jeden Tag");
+    expect(formatWindow(win(1, 3))).toBe("Mo–Mi");
+    expect(formatWindow(win(5, 5))).toBe("Fr");
+    expect(formatWindow(win(1, 7))).toBe("jeden Tag");
+  });
+
+  it("nennt Uhrzeiten, wenn es nicht der ganze Tag ist", () => {
+    expect(formatWindow(win(5, 5, 13))).toBe("Fr 13–24 Uhr");
+    expect(formatWindow(win(5, 5, 13, 18))).toBe("Fr 13–18 Uhr");
+    expect(formatWindow(win(1, 3, 13, 18))).toBe("Mo 13 Uhr – Mi 18 Uhr");
+    expect(formatWindow(win(1, 7, 8))).toBe("Mo 8 Uhr – So 24 Uhr");
   });
 
   it("muss am selben oder einem späteren Tag enden", () => {
@@ -23,6 +32,16 @@ describe("Zeitfenster", () => {
     expect(QuestionnaireSchema.safeParse({ ...base, opensOn: "5", closesOn: "7" }).success).toBe(true);
     expect(QuestionnaireSchema.safeParse({ ...base, opensOn: "5", closesOn: "1" }).success).toBe(false);
     expect(QuestionnaireSchema.safeParse({ ...base, opensOn: "0", closesOn: "1" }).success).toBe(false);
+  });
+
+  it("muss am selben Tag nach der Anfangsstunde enden", () => {
+    const base = { name: "Check-Out", intro: "", opensOn: "5", closesOn: "5" };
+    expect(QuestionnaireSchema.parse(base)).toMatchObject({ opensHour: 0, closesHour: 24 });
+    expect(QuestionnaireSchema.safeParse({ ...base, opensHour: "13", closesHour: "18" }).success).toBe(true);
+    expect(QuestionnaireSchema.safeParse({ ...base, opensHour: "13", closesHour: "13" }).success).toBe(false);
+    expect(QuestionnaireSchema.safeParse({ ...base, closesOn: "6", opensHour: "13", closesHour: "8" }).success).toBe(true);
+    expect(QuestionnaireSchema.safeParse({ ...base, opensHour: "24" }).success).toBe(false);
+    expect(QuestionnaireSchema.safeParse({ ...base, closesHour: "0" }).success).toBe(false);
   });
 });
 

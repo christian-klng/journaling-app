@@ -16,7 +16,16 @@ export type ParticipationStatus =
   /** Abfrage gibt es für diese Person nicht, z. B. ohne Gruppe */
   | "none";
 
-type Questionnaire = { id: string; groupId: string; name: string; opensOn: number; closesOn: number; position: number };
+type Questionnaire = {
+  id: string;
+  groupId: string;
+  name: string;
+  opensOn: number;
+  closesOn: number;
+  opensHour: number;
+  closesHour: number;
+  position: number;
+};
 type Person = { id: string; studyGroupId: string | null };
 type EntryRow = { userId: string; questionnaireId: string | null; weekStart: string | null; completedAt: Date | null; late: boolean };
 
@@ -27,12 +36,14 @@ type EntryRow = { userId: string; questionnaireId: string | null; weekStart: str
 export function buildParticipation(input: {
   studyStart: string;
   studyEnd: string;
-  today: string;
+  /** Deutsche Uhrzeit, siehe berlinNow */
+  now: string;
   people: Person[];
   questionnaires: Questionnaire[];
   entries: EntryRow[];
 }) {
-  const { studyStart, studyEnd, today, people, questionnaires, entries } = input;
+  const { studyStart, studyEnd, now, people, questionnaires, entries } = input;
+  const today = now.slice(0, 10);
 
   const names = [...new Set([...questionnaires].sort((a, b) => a.position - b.position).map((q) => q.name))];
   const weeks: { weekStart: string; weekNumber: number }[] = [];
@@ -43,7 +54,7 @@ export function buildParticipation(input: {
 
   const rows = people.map((person) => {
     const own = questionnaires.filter((q) => q.groupId === person.studyGroupId);
-    const slots = buildSlots({ studyStart, studyEnd, today, questionnaires: own });
+    const slots = buildSlots({ studyStart, studyEnd, now, questionnaires: own });
     let due = 0;
     let completed = 0;
 

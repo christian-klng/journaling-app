@@ -32,7 +32,7 @@ export default async function QuestionnairePage({ params }: PageProps<"/abfrage/
         <Card className="space-y-1 text-center">
           <p className="font-semibold">Das Zeitfenster ist vorbei.</p>
           <p className="text-sm text-muted">
-            Woche {slot.weekNumber} · {formatRange(slot.from, slot.to)}. Abfragen lassen sich nur in ihrem
+            Woche {slot.weekNumber} · {formatRange(slot)}. Abfragen lassen sich nur in ihrem
             Zeitfenster ausfüllen.
           </p>
         </Card>
@@ -78,7 +78,7 @@ export default async function QuestionnairePage({ params }: PageProps<"/abfrage/
         slot={{
           weekStart,
           weekNumber: slot.weekNumber,
-          range: formatRange(slot.from, slot.to),
+          range: formatRange(slot),
         }}
         items={items}
         initialEntryId={slot.entry?.id ?? null}
