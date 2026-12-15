@@ -131,6 +131,8 @@ test("Doppelte Codes fallen auf und lassen sich korrigieren", async ({ page }) =
 
   await page.getByRole("link", { name: new RegExp(twinName) }).click();
   await expect(page.getByRole("heading", { name: twinName })).toBeVisible();
+  // Jeder Eintrag zeigt Tag und Uhrzeit, zu der er begonnen wurde
+  await expect(page.locator("summary").first()).toContainText(/\d{4}, \d{2}:\d{2} Uhr/);
   twinUrl = page.url();
   const corrected = randomCodeStem();
   await page.getByLabel("Persönlicher Code ohne Gruppe").fill(corrected.toLowerCase());

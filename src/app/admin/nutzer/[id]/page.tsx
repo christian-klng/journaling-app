@@ -14,7 +14,7 @@ import { requireAdmin } from "@/lib/auth/guards";
 import { entryTitle } from "@/lib/entry-title";
 import { isUuid, listEntries, toEntryDto } from "@/lib/entries";
 import { getStudyPeriod } from "@/lib/settings";
-import { formatDate, formatShortDate } from "@/lib/format";
+import { formatDate, formatShortDate, formatTime } from "@/lib/format";
 import { formatCode } from "@/lib/study/code";
 import { listStudyGroups } from "@/lib/study/queries";
 
@@ -132,7 +132,7 @@ export default async function MemberPage({ params }: PageProps<"/admin/nutzer/[i
               <span className="min-w-0 flex-1 py-1">
                 <h3 className="font-semibold">{entryTitle(dto)}</h3>
                 <span className="block text-sm text-muted">
-                  {formatDate(entry.createdAt)}
+                  {formatDate(entry.createdAt)}, {formatTime(entry.createdAt)}
                   {entry.studyGroup && ` · Gruppe ${entry.studyGroup.letter}`}
                   {dto.late && " · nachgeholt"}
                 </span>
