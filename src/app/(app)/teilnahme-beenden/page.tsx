@@ -22,7 +22,7 @@ export default async function EndParticipationPage() {
         <p>
           Damit widerrufst du deine Einwilligung. Dein Konto <strong>{user.displayName}</strong>, alle
           Einträge, Aufnahmen und Transkripte werden sofort und endgültig gelöscht. Das lässt sich nicht
-          rückgängig machen.
+          rückgängig machen. Aus den Sicherungskopien verschwinden sie spätestens nach 9 Tagen.
         </p>
         <p className="text-sm text-muted">
           Die Studienleitung erfährt nur deinen Fantasienamen und Code, damit sie dich auch aus bereits

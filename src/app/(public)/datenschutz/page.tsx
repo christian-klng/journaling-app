@@ -133,6 +133,13 @@ export default function PrivacyPage() {
           {LEGAL.deleteBy ? `, spätestens bis zum ${LEGAL.deleteBy}` : ""}. Dann werden alle Daten
           gelöscht. Beendest du deine Teilnahme vorher, werden deine Daten sofort gelöscht.
         </p>
+        <p>
+          Damit bei einem Ausfall nichts verloren geht, gibt es Sicherungskopien: Hetzner sichert den
+          Server täglich, und die Aufnahmen werden jede Nacht verschlüsselt in ein zweites
+          Rechenzentrum von Hetzner in Nürnberg kopiert. Gelöschte Daten verschwinden aus diesen
+          Sicherungen spätestens nach 9 Tagen. Bis dahin werden sie nur genutzt, um die App nach
+          einem Ausfall wiederherzustellen.
+        </p>
       </section>
 
       <section>
