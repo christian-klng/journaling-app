@@ -2,8 +2,8 @@
 # Verschlüsselte Sicherung der Audiodateien in einen zweiten Bucket, z. B. an einem anderen
 # Hetzner-Standort. Läuft nachts als Scheduled Task in Coolify (siehe README).
 #
-#   sh scripts/backup-audio.sh backup            Bucket sichern, Alt-Stände löschen, prüfen
-#   sh scripts/backup-audio.sh check             nur prüfen, ob die Sicherung vollständig ist
+#   sh scripts/backup-audio.sh backup            Bucket sichern, Alt-Stände löschen, schnell prüfen
+#   sh scripts/backup-audio.sh check             gründlich prüfen (Prüfsummen), dauert länger
 #   sh scripts/backup-audio.sh restore [ziel]    Sicherung zurückspielen, ohne Ziel in den App-Bucket
 #
 # rclone verschlüsselt Inhalte und Dateinamen, bevor sie den Server verlassen (rclone crypt). Ohne
@@ -63,19 +63,25 @@ export RCLONE_CONFIG_SAFE_PASSWORD
 
 # Buckets legt das Skript nicht an, die gibt es schon. Spart die Rechte dafür.
 export RCLONE_S3_NO_CHECK_BUCKET=true
+# Viele kleine Dateien: mehr parallele Anfragen, Listen in einem Rutsch
+export RCLONE_TRANSFERS=16 RCLONE_CHECKERS=16 RCLONE_FAST_LIST=true
 
 source_bucket="app:$S3_BUCKET"
 retention_days="${BACKUP_RETENTION_DAYS:-7}"
 
 check() {
   # Vergleicht jede Datei im App-Bucket mit ihrer verschlüsselten Kopie (Größe und Prüfsumme).
+  # Lädt dafür jede Datei aus dem App-Bucket einmal herunter, deshalb nur von Hand.
   rclone cryptcheck "$source_bucket" safe:aktuell --one-way
 }
 
 backup() {
   today="$(date -u +%F)"
   echo "Sichere $S3_BUCKET nach $BACKUP_S3_BUCKET ($today)"
-  rclone sync "$source_bucket" safe:aktuell --backup-dir "safe:geloescht/$today" --stats-one-line -v
+  # --size-only: Aufnahmen werden nie überschrieben, jede liegt unter einem eigenen Schlüssel.
+  # Spart eine Anfrage je Datei für das Änderungsdatum.
+  rclone sync "$source_bucket" safe:aktuell --backup-dir "safe:geloescht/$today" --size-only \
+    --stats 30s --stats-one-line -v
 
   cutoff="$(date -u -d "$retention_days days ago" +%F)"
   rclone lsf --dirs-only safe:geloescht 2>/dev/null | while read -r dir; do
@@ -86,7 +92,18 @@ backup() {
     fi
   done
 
-  check
+  # Schnelle Prüfung: Jede Datei des App-Buckets liegt in gleicher Größe in der Sicherung.
+  # rclone meldet dabei „No common hash found“ als ERROR, weil die verschlüsselte Seite keine
+  # Prüfsummen hat. Das ist hier gewollt und wird ausgefiltert, damit das Log nicht täuscht.
+  log="$(mktemp)"
+  status=0
+  rclone check "$source_bucket" safe:aktuell --one-way --size-only >"$log" 2>&1 || status=$?
+  grep -v 'No common hash found' "$log" || true
+  rm -f "$log"
+  if [ "$status" -ne 0 ]; then
+    echo "Sicherung unvollständig" >&2
+    exit "$status"
+  fi
   echo "Sicherung vollständig"
 }
 
