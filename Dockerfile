@@ -2,8 +2,9 @@ FROM node:24-bookworm-slim AS base
 ENV NEXT_TELEMETRY_DISABLED=1
 # ffmpeg aus den Paketquellen statt des Downloads von ffmpeg-static
 ENV FFMPEG_BIN=/usr/bin/ffmpeg
+# rclone für die verschlüsselte Sicherung der Audiodateien (scripts/backup-audio.sh)
 RUN apt-get update \
-  && apt-get install -y --no-install-recommends ffmpeg ca-certificates curl \
+  && apt-get install -y --no-install-recommends ffmpeg ca-certificates curl rclone \
   && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 

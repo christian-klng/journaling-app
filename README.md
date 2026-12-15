@@ -161,6 +161,10 @@ Auf dem Server laufen neue Migrationen beim nächsten Start des Containers autom
 | `CORTECS_TRANSCRIPTION_MODEL` | Standard `whisper-large-v3` |
 | `CORTECS_TRANSCRIPTION_LANGUAGE` | Standard `de`, leer für automatische Erkennung |
 | `CORTECS_EU_NATIVE` | Standard `true`, nur Anbieter in der EU |
+| `BACKUP_S3_ENDPOINT`, `BACKUP_S3_REGION`, `BACKUP_S3_BUCKET` | Sicherungs-Bucket für die Audiodateien |
+| `BACKUP_S3_ACCESS_KEY_ID`, `BACKUP_S3_SECRET_ACCESS_KEY` | Optional, sonst die Zugangsdaten des Audio-Speichers |
+| `BACKUP_PASSPHRASE` | Schlüssel der Sicherung, ohne ihn ist sie unlesbar |
+| `BACKUP_RETENTION_DAYS` | Standard `7`, so lange bleiben gelöschte Dateien in der Sicherung |
 
 ## Deployment mit Coolify auf Hetzner
 
@@ -220,6 +224,55 @@ node --conditions=react-server --disable-warning=MODULE_TYPELESS_PACKAGE_JSON sc
 
 Das Skript gibt Benutzername und Einmal-Passwort aus. Nach der ersten Anmeldung vergibt der Admin
 ein eigenes Passwort und legt unter „Studie" die Gruppen und Abfragen an.
+
+### 5. Sicherungen
+
+Die **Backups des Hetzner-Servers** (in der Hetzner Console beim Server einschalten) sichern
+täglich die Festplatte, also auch die Datenbank, und halten 7 Stände vor. Den Object Storage
+sichern sie nicht mit.
+
+Die Audiodateien sichert `scripts/backup-audio.sh` nachts mit rclone in einen zweiten Bucket.
+rclone verschlüsselt Inhalte und Dateinamen, bevor sie den Server verlassen. Was im App-Bucket
+gelöscht wird, verschwindet in der folgenden Nacht aus dem Spiegel und nach
+`BACKUP_RETENTION_DAYS` Tagen (Standard 7) endgültig aus der Sicherung.
+
+1. In der Hetzner Console einen zweiten Bucket anlegen, **an einem anderen Standort** als den
+   App-Bucket (z. B. `nbg1`, wenn der App-Bucket in `fsn1` liegt), Sichtbarkeit **privat**.
+2. Eine lange Passphrase erzeugen und im Passwortmanager ablegen. Geht sie verloren, ist die
+   Sicherung wertlos. Sie darf sich später nicht ändern.
+3. Umgebungsvariablen der App ergänzen und neu deployen:
+
+   ```
+   BACKUP_S3_ENDPOINT=https://nbg1.your-objectstorage.com
+   BACKUP_S3_REGION=nbg1
+   BACKUP_S3_BUCKET=<Name des Sicherungs-Buckets>
+   BACKUP_PASSPHRASE=<Passphrase>
+   ```
+
+   Gelten die S3-Zugangsdaten des App-Buckets nicht für den neuen Bucket, zusätzlich
+   `BACKUP_S3_ACCESS_KEY_ID` und `BACKUP_S3_SECRET_ACCESS_KEY` setzen.
+4. Im **Terminal** der App einmal von Hand sichern. Das Skript meldet am Ende
+   „Sicherung vollständig“:
+
+   ```bash
+   sh scripts/backup-audio.sh backup
+   ```
+
+5. In Coolify bei der App unter **Scheduled Tasks** einen Task anlegen: Befehl
+   `sh scripts/backup-audio.sh backup`, Frequenz `30 3 * * *` (täglich um 3:30 Uhr).
+6. Unter **Notifications** eine Benachrichtigung bei fehlgeschlagenen Scheduled Tasks
+   einschalten. Das Skript bricht mit Fehler ab, wenn die Sicherung unvollständig ist.
+
+**Prüfen und Wiederherstellen** (im Terminal der App):
+
+```bash
+sh scripts/backup-audio.sh check                    # Sicherung mit dem App-Bucket vergleichen
+sh scripts/backup-audio.sh restore /tmp/probe       # Probe: Sicherung in ein Verzeichnis entpacken
+sh scripts/backup-audio.sh restore                  # Ernstfall: fehlende Dateien in den App-Bucket
+```
+
+`restore` ergänzt nur fehlende Dateien und löscht am Ziel nichts. Nach einer Probe in `/tmp`
+das Verzeichnis wieder löschen (`rm -rf /tmp/probe`).
 
 ### Lange Uploads
 
