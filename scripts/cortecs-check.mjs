@@ -17,10 +17,16 @@ const client = new OpenAI({
   apiKey: process.env.CORTECS_API_KEY,
   baseURL: process.env.CORTECS_BASE_URL ?? "https://api.cortecs.ai/v1",
 });
-const routing = { eu_native: process.env.CORTECS_EU_NATIVE !== "false", enable_model_fallback: true };
+// Wie src/lib/cortecs.ts: nur freigegebene Anbieter in der EU, kein Ausweichmodell
+const allowedProviders = process.env.CORTECS_ALLOWED_PROVIDERS?.split(",").map((p) => p.trim()).filter(Boolean);
+const routing = {
+  eu_native: process.env.CORTECS_EU_NATIVE !== "false",
+  enable_model_fallback: false,
+  allowed_providers: allowedProviders?.length ? allowedProviders : ["scaleway", "ovh", "infercom", "ionos"],
+};
 const transcriptionModel = process.env.CORTECS_TRANSCRIPTION_MODEL ?? "whisper-large-v3";
 
-console.log(`Transkription mit ${transcriptionModel} …`);
+console.log(`Transkription mit ${transcriptionModel}, erlaubt: ${routing.allowed_providers.join(", ")} …`);
 const started = Date.now();
 const transcription = await client.audio.transcriptions.create({
   file: createReadStream(file),

@@ -96,8 +96,8 @@ export default function PrivacyPage() {
         <h2>Transkription mit künstlicher Intelligenz</h2>
         <p>
           Die Aufnahmen werden mit dem Spracherkennungsmodell Whisper verschriftlicht. Dazu gehen sie
-          verschlüsselt an die Cortecs GmbH in Wien, die sie ausschließlich an Rechenzentren von
-          Anbietern mit Sitz in der EU weiterleitet. Laut Vertrag speichern diese die Aufnahmen nicht
+          verschlüsselt an die Cortecs GmbH in Wien. Cortecs leitet sie ausschließlich an einen dieser
+          Anbieter mit Sitz in der EU weiter: Scaleway (Frankreich), OVH (Rechenzentren in Frankreich), Infercom (Rechenzentren in Deutschland) und IONOS (Deutschland). Laut Vertrag speichern diese die Aufnahmen nicht
           dauerhaft und nutzen sie nicht zum Trainieren von KI-Modellen. Die KI verschriftlicht nur;
           sie bewertet nichts und trifft keine Entscheidungen über dich. Transkripte können Fehler
           enthalten, deshalb bleibt die Aufnahme maßgeblich.
@@ -117,7 +117,11 @@ export default function PrivacyPage() {
             zugreifen, aber nur, wenn eine Störung das erfordert, und nur auf Weisung der HWR.
           </li>
           <li>Hetzner Online GmbH, Gunzenhausen: Server und Speicher in Rechenzentren in Deutschland.</li>
-          <li>Cortecs GmbH, Wien: Transkription, wie oben beschrieben.</li>
+          <li>
+            Cortecs GmbH, Wien: Transkription, wie oben beschrieben, mit Scaleway SAS (Frankreich), OVH
+            GmbH (Deutschland), Infercom SCS (Luxemburg) und IONOS SE (Deutschland) als deren
+            Unterauftragnehmer.
+          </li>
         </ul>
         <p>
           Es werden keine Daten in Länder außerhalb der EU oder des EWR übermittelt. Ergebnisse werden

@@ -161,6 +161,7 @@ Auf dem Server laufen neue Migrationen beim nächsten Start des Containers autom
 | `CORTECS_TRANSCRIPTION_MODEL` | Standard `whisper-large-v3` |
 | `CORTECS_TRANSCRIPTION_LANGUAGE` | Standard `de`, leer für automatische Erkennung |
 | `CORTECS_EU_NATIVE` | Standard `true`, nur Anbieter in der EU |
+| `CORTECS_ALLOWED_PROVIDERS` | Kommagetrennt, Standard `scaleway,ovh,infercom,ionos`; Liste steht so im AV-Vertrag |
 | `BACKUP_S3_ENDPOINT`, `BACKUP_S3_REGION`, `BACKUP_S3_BUCKET` | Sicherungs-Bucket für die Audiodateien |
 | `BACKUP_S3_ACCESS_KEY_ID`, `BACKUP_S3_SECRET_ACCESS_KEY` | Optional, sonst die Zugangsdaten des Audio-Speichers |
 | `BACKUP_PASSPHRASE` | Schlüssel der Sicherung, ohne ihn ist sie unlesbar |

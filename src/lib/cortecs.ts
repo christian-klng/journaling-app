@@ -15,11 +15,25 @@ function client() {
   });
 }
 
-// Cortecs-eigene Routing-Parameter: nur Anbieter in der EU und kein Ausweichmodell, weil die
-// Datenschutzinformation Whisper nennt. Fällt Whisper aus, nimmt die Pipeline die Aufnahme später wieder auf.
+/**
+ * Anbieter, an die Cortecs die Aufnahmen weitergeben darf. Diese Liste steht als Unterauftragnehmer
+ * in Datenschutzinformation, VT-Formular und AV-Vertrag (Anlage 2 Teil B). Ändert sie sich, dort
+ * nachziehen. Stand 15.12.2026 laut https://cortecs.ai/models/whisper-large-v3.
+ */
+export const DEFAULT_ALLOWED_PROVIDERS = ["scaleway", "ovh", "infercom", "ionos"];
+
+function allowedProviders() {
+  const list = process.env.CORTECS_ALLOWED_PROVIDERS?.split(",").map((p) => p.trim()).filter(Boolean);
+  return list?.length ? list : DEFAULT_ALLOWED_PROVIDERS;
+}
+
+// Cortecs-eigene Routing-Parameter: nur die freigegebenen Anbieter in der EU und kein Ausweichmodell,
+// weil die Datenschutzinformation Whisper nennt. Fällt Whisper aus, nimmt die Pipeline die Aufnahme
+// später wieder auf.
 const routing = () => ({
   eu_native: process.env.CORTECS_EU_NATIVE !== "false",
   enable_model_fallback: false,
+  allowed_providers: allowedProviders(),
 });
 
 /**
