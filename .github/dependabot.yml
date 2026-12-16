@@ -1,0 +1,27 @@
+# Dependabot hält Abhängigkeiten aktuell (Sicherheitskonzept, Maßnahme M1).
+# Sicherheitsupdates kommen sofort, unabhängig von diesem Zeitplan; sie sind in den
+# Repository-Einstellungen unter „Code security“ eingeschaltet.
+# Normale Updates einmal im Monat, kleine Versionssprünge in einem gemeinsamen Pull Request.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 5
+    groups:
+      kleine-updates:
+        update-types: [minor, patch]
+    commit-message:
+      prefix: "Abhängigkeiten"
+
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: monthly
+    # Node nur innerhalb der LTS-Linie 24 aktualisieren; ein Wechsel der Hauptversion geschieht von Hand
+    ignore:
+      - dependency-name: node
+        update-types: ["version-update:semver-major"]
+    commit-message:
+      prefix: "Docker"
