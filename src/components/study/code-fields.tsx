@@ -10,8 +10,7 @@ export function CodeFields({ defaults }: { defaults?: { mother?: string; month?:
     <fieldset className="space-y-3 rounded-2xl border border-border p-4">
       <legend className="px-1 font-semibold">Persönlicher Code</legend>
       <p className="text-sm text-muted">
-        Damit deine Einträge mit möglichen späteren Befragungen verknüpft werden können, ohne deinen
-        Namen zu erfassen, bildest du einen persönlichen Code. Nur du kannst ihn erneut erzeugen.
+        Statt deines Namens bildest du einen persönlichen Code. Nur du kannst ihn erneut erzeugen.
         Beispiel: KA-03-BE
       </p>
       <Field label="Die ersten beiden Buchstaben des Vornamens deiner Mutter">

@@ -26,8 +26,9 @@ export default async function AdminHome({ searchParams }: PageProps<"/admin">) {
         <div role="alert" className="space-y-2 rounded-xl border border-record/40 px-3 py-2 text-sm">
           <p className="font-medium">Gelöschte Konten</p>
           <p className="text-muted">
-            Diese Personen haben ihre Teilnahme beendet oder wurden gelöscht. Bitte entferne sie auch
-            aus bereits exportierten Daten und hake sie dann ab.
+            Diese Personen haben ihre Teilnahme beendet oder wurden gelöscht. Anonymisierte Exporte
+            betrifft das nicht. Liegt noch ein ungekürzter Export vor, entferne sie daraus (oder lösche
+            ihn) und hake sie dann ab.
           </p>
           <ul className="divide-y divide-border">
             {notices.map((notice) => (

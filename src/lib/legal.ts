@@ -6,14 +6,17 @@
  * Fassung der Einwilligung. Bei jeder inhaltlichen Änderung des Einwilligungstextes, der
  * Datenschutzinformation oder der Studienbedingungen erhöhen; gespeichert wird sie bei der Registrierung.
  */
-export const CONSENT_VERSION = "5";
+export const CONSENT_VERSION = "6";
 
 type Person = { name: string; role: string };
 
 export const LEGAL = {
-  project: null as string | null,
+  project: "Audio-Tagebuch-Studie" as string | null,
   /** Ziel der Studie als ganzer Satz, z. B. "Sie untersucht, wie …" */
-  purpose: null as string | null,
+  purpose:
+    "Sie untersucht im Rahmen einer Promotion, welche Effekte Journaling auf den Erfolg von Projekten und Startups hat." as
+      | string
+      | null,
   controller: {
     name: "Hochschule für Wirtschaft und Recht Berlin (HWR Berlin)",
     representedBy: "vertreten durch den Präsidenten",
@@ -31,14 +34,14 @@ export const LEGAL = {
     role: "Wissenschaftliche Mitarbeiterin, Entrepreneurship",
     email: "johanna.heisgen@hwr-berlin.de",
   },
-  supervisor: null as Person | null,
+  supervisor: { name: "Prof. Dr. Birgit Felden", role: "Betreuung" } as Person | null,
   /** Betreibt die App im Auftrag der HWR (Auftragsverarbeitung nach Art. 28 DSGVO) */
   operator: {
     name: "ai up UG (haftungsbeschränkt)",
     address: ["Köpenicker Landstr. 262", "12437 Berlin"],
   },
   /** Spätestens dann werden alle Daten gelöscht, z. B. "31.12.2029" */
-  deleteBy: null as string | null,
+  deleteBy: "31.12.2029" as string | null,
   supervisoryAuthority: {
     name: "Berliner Beauftragte für Datenschutz und Informationsfreiheit",
     address: ["Alt-Moabit 59–61", "10555 Berlin"],

@@ -25,9 +25,8 @@ export default async function EndParticipationPage() {
           rückgängig machen. Aus den Sicherungskopien verschwinden sie spätestens nach 9 Tagen.
         </p>
         <p className="text-sm text-muted">
-          Die Studienleitung erfährt nur deinen Fantasienamen und Code, damit sie dich auch aus bereits
-          exportierten Daten entfernt. Was schon anonymisiert in Ergebnisse eingeflossen ist, bleibt
-          bestehen. Nachteile entstehen dir keine. Mehr dazu in der{" "}
+          Was schon exportiert und anonymisiert wurde, lässt sich dir nicht mehr zuordnen und bleibt in
+          der Auswertung. Nachteile entstehen dir keine. Mehr dazu in der{" "}
           <Link href="/datenschutz" className="text-accent-ink underline underline-offset-4">
             Datenschutzinformation
           </Link>

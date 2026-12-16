@@ -56,8 +56,8 @@ export default function PrivacyPage() {
           <li>
             <strong>Persönlicher Code:</strong> die ersten zwei Buchstaben des Vornamens deiner Mutter,
             dein Geburtsmonat und die ersten zwei Buchstaben deines Geburtsortes. Die Studienleitung
-            ergänzt ihn um die Gruppe, der sie dich zuordnet. Mit dem Code lassen sich deine Antworten mit anderen Befragungen dieser Studie verbinden, ohne dass
-            jemand deinen Namen kennt.
+            ergänzt ihn um deine Gruppe. So lässt du dich einer Gruppe zuordnen, ohne dass jemand deinen
+            Namen kennt. Für die Auswertung wird der Code entfernt.
           </li>
           <li>
             <strong>Deine Antworten:</strong> Skalenwerte, Audioaufnahmen deiner Stimme, deren
@@ -109,7 +109,10 @@ export default function PrivacyPage() {
         <ul>
           <li>
             Die Studienleitung und die Betreuung des Projekts. Sie hören Aufnahmen an, lesen Transkripte
-            und exportieren die Daten zur Auswertung auf Dienstgeräte der HWR.
+            und exportieren die Daten auf Dienstgeräte der HWR. Direkt nach dem Export werden sie
+            anonymisiert: Fantasiename, Code und Aufnahmen werden entfernt, Namen und andere Angaben,
+            die auf dich schließen lassen, in den Transkripten geschwärzt. Ausgewertet werden nur diese
+            anonymisierten Daten.
           </li>
           <li>
             {operator.name}, {operator.address.join(", ")}: betreibt die App im Auftrag der HWR
@@ -157,10 +160,8 @@ export default function PrivacyPage() {
         <p>
           Deine Einträge siehst du jederzeit in der App. Zum Widerruf öffnest du angemeldet die Seite{" "}
           <Link href="/teilnahme-beenden">„Teilnahme beenden“</Link>: Dein Konto, deine Einträge und
-          Aufnahmen werden sofort gelöscht. Die Studienleitung
-          erfährt dabei nur deinen Fantasienamen und Code, damit sie dich auch aus bereits exportierten
-          Daten entfernt. Was schon anonymisiert in Ergebnisse eingeflossen ist, lässt sich nicht mehr
-          dir zuordnen und bleibt bestehen.
+          Aufnahmen werden sofort gelöscht. Was bis dahin schon exportiert und anonymisiert wurde, lässt
+          sich dir nicht mehr zuordnen und bleibt deshalb in der Auswertung.
         </p>
         <p>
           Für alles andere schreib der Ansprechperson für die Studie oder dem Datenschutzbeauftragten.
